@@ -83,6 +83,7 @@ export function SidebarHeader(props: SidebarHeaderProps) {
           type="button"
           onClick={props.onToggleTheme}
           title={props.theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+          aria-label={props.theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
           class="rounded-lg border border-slate-200 bg-slate-100 p-1.5 text-slate-700 hover:bg-slate-200 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 md:p-2"
         >
           <Show when={props.theme === 'dark'} fallback={<Moon class="h-3.5 w-3.5" />}>
@@ -94,6 +95,7 @@ export function SidebarHeader(props: SidebarHeaderProps) {
           onClick={props.onRefresh}
           disabled={props.loadingFeed}
           title="Refresh live GBFS feed"
+          aria-label="Refresh live GBFS feed"
           class="rounded-lg border border-slate-200 bg-slate-100 p-1.5 text-slate-700 hover:bg-slate-200 disabled:opacity-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 md:p-2"
         >
           <RefreshCw class={`h-3.5 w-3.5 ${props.loadingFeed ? 'animate-spin' : ''}`} />
@@ -102,6 +104,7 @@ export function SidebarHeader(props: SidebarHeaderProps) {
           type="button"
           onClick={props.onOpenCalibration}
           title="Calibrate points estimator"
+          aria-label="Calibrate points estimator"
           class="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-100 px-2 py-1.5 text-xs font-medium text-slate-800 hover:bg-slate-200 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 md:px-2.5"
         >
           <Sliders class="h-3.5 w-3.5 text-sky-500 dark:text-sky-400" />
@@ -111,6 +114,7 @@ export function SidebarHeader(props: SidebarHeaderProps) {
           type="button"
           onClick={props.onCollapse}
           title="Hide panel for full-screen map"
+          aria-label="Hide panel for full-screen map"
           class="rounded-lg border border-slate-200 bg-slate-100 p-1.5 text-slate-700 hover:bg-slate-200 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 md:p-2"
         >
           <ChevronUp class="h-3.5 w-3.5 md:hidden" />

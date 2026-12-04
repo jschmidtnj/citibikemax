@@ -47,7 +47,11 @@ export function StationCard(props: StationCardProps) {
         };
 
         return (
-          <div class="pointer-events-auto absolute inset-x-3 bottom-3 z-30 rounded-2xl border border-slate-200 bg-white/95 p-4 text-slate-900 shadow-2xl backdrop-blur-md dark:border-slate-700/90 dark:bg-slate-900/95 dark:text-slate-100 md:inset-x-auto md:bottom-5 md:right-5 md:w-80">
+          <div
+            role="region"
+            aria-label={`Station details for ${st().name}`}
+            class="pointer-events-auto absolute inset-x-3 bottom-3 z-30 rounded-2xl border border-slate-200 bg-white/95 p-4 text-slate-900 shadow-2xl backdrop-blur-md dark:border-slate-700/90 dark:bg-slate-900/95 dark:text-slate-100 md:inset-x-auto md:bottom-5 md:right-5 md:w-80"
+          >
             {/* Title & Close */}
             <div class="flex items-start justify-between gap-2">
               <div class="min-w-0">
@@ -60,6 +64,7 @@ export function StationCard(props: StationCardProps) {
               </div>
               <button
                 type="button"
+                aria-label="Close station details"
                 onClick={() => {
                   setEditing(false);
                   props.onClose();
@@ -162,6 +167,7 @@ export function StationCard(props: StationCardProps) {
                     {(['pickup', 'neutral', 'dropoff'] as PointType[]).map((t) => (
                       <button
                         type="button"
+                        aria-pressed={editType() === t}
                         onClick={() => setEditType(t)}
                         class={`rounded-lg py-1 text-[11px] font-semibold capitalize transition-colors ${
                           editType() === t
@@ -183,6 +189,7 @@ export function StationCard(props: StationCardProps) {
                       {[1, 2, 3, 4, 6].map((pts) => (
                         <button
                           type="button"
+                          aria-pressed={editPoints() === pts}
                           onClick={() => setEditPoints(pts)}
                           class={`flex-1 rounded-lg py-1 text-xs font-bold ${
                             editPoints() === pts

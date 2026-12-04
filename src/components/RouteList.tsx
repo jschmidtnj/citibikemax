@@ -14,7 +14,7 @@ interface RouteListProps {
 
 export function RouteList(props: RouteListProps) {
   return (
-    <div class="space-y-2.5">
+    <div class="space-y-2.5" aria-live="polite">
       <div class="flex items-center justify-between">
         <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">
           Recommended Routes
@@ -43,9 +43,11 @@ export function RouteList(props: RouteListProps) {
           {(route) => {
             const isSelected = () => props.selectedRouteId === route.id;
             return (
-              <div
+              <button
+                type="button"
+                aria-expanded={isSelected()}
                 onClick={() => props.onSelectRoute(route.id)}
-                class={`cursor-pointer rounded-xl border p-3 transition-all ${
+                class={`w-full cursor-pointer rounded-xl border p-3 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 ${
                   isSelected()
                     ? 'border-sky-500 bg-sky-50/60 shadow-lg shadow-sky-500/10 dark:border-sky-400/80 dark:bg-slate-900'
                     : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900/50 dark:hover:border-slate-700 dark:hover:bg-slate-900/80'
@@ -160,7 +162,7 @@ export function RouteList(props: RouteListProps) {
                     </For>
                   </div>
                 </Show>
-              </div>
+              </button>
             );
           }}
         </For>

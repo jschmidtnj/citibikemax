@@ -58,6 +58,7 @@ export function RoutingControls(props: RoutingControlsProps) {
           type="button"
           onClick={props.onSwapEndpoints}
           title="Swap origin and destination"
+          aria-label="Swap origin and destination"
           class="absolute right-10 top-1/2 z-10 -translate-y-1/2 rounded-full border border-slate-300 bg-white p-1.5 text-slate-600 shadow hover:bg-slate-100 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
         >
           <ArrowUpDown class="h-3.5 w-3.5" />
@@ -124,6 +125,7 @@ export function RoutingControls(props: RoutingControlsProps) {
                 {[2, 3, 4].map((n) => (
                   <button
                     type="button"
+                    aria-pressed={props.maxLegs === n}
                     onClick={() => props.onChangeMaxLegs(n)}
                     class={`rounded-md px-2.5 py-0.5 text-xs font-semibold transition-colors ${
                       props.maxLegs === n
@@ -151,6 +153,7 @@ export function RoutingControls(props: RoutingControlsProps) {
               {([1, 2, 3] as const).map((m) => (
                 <button
                   type="button"
+                  aria-pressed={props.currentMultiplier === m}
                   onClick={() => props.onChangeMultiplier(m)}
                   class={`rounded-md px-2.5 py-0.5 text-[11px] font-bold transition-colors ${
                     props.currentMultiplier === m

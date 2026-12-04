@@ -779,7 +779,11 @@ export function MapView(props: MapViewProps) {
   });
 
   return (
-    <div class="relative h-full w-full">
+    <div
+      role="region"
+      aria-label="Interactive NYC Citi Bike map"
+      class="relative h-full w-full"
+    >
       <div ref={containerRef} class="h-full w-full" />
 
       {/* Map overlay toggles: Compass (when rotated), Bike Lanes & 3D Buildings */}
@@ -801,6 +805,7 @@ export function MapView(props: MapViewProps) {
 
         <button
           type="button"
+          aria-pressed={showBikeLanes()}
           onClick={toggleBikeLanes}
           title="Toggle NYC DOT bike lanes (Protected, Standard, Signed)"
           class={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold shadow-lg backdrop-blur transition-colors ${
@@ -823,6 +828,7 @@ export function MapView(props: MapViewProps) {
 
         <button
           type="button"
+          aria-pressed={enable3D()}
           onClick={toggle3D}
           title="Toggle 3D buildings (Cmd+drag / right-drag / 2-finger rotate)"
           class={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold shadow-lg backdrop-blur transition-colors ${

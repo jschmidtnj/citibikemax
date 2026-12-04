@@ -76,10 +76,17 @@ export function PlaceInput(props: PlaceInputProps) {
 
         <input
           type="text"
+          role="combobox"
+          aria-label={props.badge === 'A' ? 'Origin' : 'Destination'}
+          aria-expanded={open()}
+          aria-autocomplete="list"
           value={query()}
           placeholder={props.pickingOnMap ? 'Click anywhere on the map...' : props.placeholder}
           onFocus={() => setOpen(true)}
           onBlur={() => setTimeout(() => setOpen(false), 160)}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') setOpen(false);
+          }}
           onInput={(e) => handleInput(e.currentTarget.value)}
           class="w-full bg-transparent text-sm text-slate-900 placeholder-slate-400 focus:outline-none dark:text-slate-100"
         />
@@ -88,6 +95,7 @@ export function PlaceInput(props: PlaceInputProps) {
           <button
             type="button"
             title="Clear"
+            aria-label={`Clear ${props.badge === 'A' ? 'origin' : 'destination'}`}
             onClick={() => {
               setQuery('');
               props.onSelect(null);
@@ -102,6 +110,8 @@ export function PlaceInput(props: PlaceInputProps) {
         <button
           type="button"
           title={`Pick ${props.badge} on map`}
+          aria-label={`Pick ${props.badge === 'A' ? 'origin' : 'destination'} on map`}
+          aria-pressed={props.pickingOnMap}
           onClick={props.onToggleMapPick}
           class={`rounded-lg p-1.5 transition-colors ${
             props.pickingOnMap
@@ -114,7 +124,10 @@ export function PlaceInput(props: PlaceInputProps) {
       </div>
 
       <Show when={open() && (results().length > 0 || loading())}>
-        <div class="absolute left-0 right-0 top-full z-40 mt-1 max-h-56 overflow-y-auto rounded-xl border border-slate-200 bg-white/98 p-1 shadow-2xl backdrop-blur dark:border-slate-700/90 dark:bg-slate-900/98">
+        <div
+          role="listbox"
+          class="absolute left-0 right-0 top-full z-40 mt-1 max-h-56 overflow-y-auto rounded-xl border border-slate-200 bg-white/98 p-1 shadow-2xl backdrop-blur dark:border-slate-700/90 dark:bg-slate-900/98"
+        >
           <Show when={loading()}>
             <div class="px-3 py-2 text-xs text-slate-500 dark:text-slate-400">Searching NYC...</div>
           </Show>
@@ -122,6 +135,7 @@ export function PlaceInput(props: PlaceInputProps) {
             {(place) => (
               <button
                 type="button"
+                role="option"
                 onMouseDown={(e) => {
                   e.preventDefault();
                   selectPlace(place);
