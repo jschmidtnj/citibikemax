@@ -1,6 +1,7 @@
 import { createSignal, Show } from 'solid-js';
 import { Bike, Check, MapPin, RotateCcw, X, Zap } from 'lucide-solid';
 import type { PointType, Station } from '../types';
+import { t } from '../lib/i18n';
 
 interface StationCardProps {
   station: Station | null;
@@ -41,9 +42,9 @@ export function StationCard(props: StationCardProps) {
 
         const badgeLabel = () => {
           const e = st().estimate;
-          if (e.type === 'pickup') return `Pickup +${e.points} pts`;
-          if (e.type === 'dropoff') return `Drop-off +${e.points} pts`;
-          return 'Neutral (0 pts)';
+          if (e.type === 'pickup') return t('pickupPts', { pts: e.points });
+          if (e.type === 'dropoff') return t('dropoffPts', { pts: e.points });
+          return t('neutralPts');
         };
 
         return (
@@ -64,7 +65,7 @@ export function StationCard(props: StationCardProps) {
               </div>
               <button
                 type="button"
-                aria-label="Close station details"
+                aria-label={t('closeStation')}
                 onClick={() => {
                   setEditing(false);
                   props.onClose();
@@ -82,13 +83,13 @@ export function StationCard(props: StationCardProps) {
               >
                 {badgeLabel()}
                 <Show when={st().estimate.isOverride}>
-                  <span class="text-[10px] opacity-80">(manual)</span>
+                  <span class="text-[10px] opacity-80">{t('manual')}</span>
                 </Show>
               </span>
               <span class="text-[11px] text-slate-400">
                 {st().estimate.isOverride
-                  ? 'Pinned'
-                  : `${Math.round(st().estimate.confidence * 100)}% conf.`}
+                  ? t('pinned')
+                  : t('confidence', { pct: Math.round(st().estimate.confidence * 100) })}
               </span>
             </div>
 
@@ -99,20 +100,20 @@ export function StationCard(props: StationCardProps) {
                   <Bike class="h-3.5 w-3.5 text-sky-500 dark:text-sky-400" />
                   {st().classicBikesAvailable}
                 </div>
-                <div class="text-[10px] text-slate-500 dark:text-slate-400">Classic</div>
+                <div class="text-[10px] text-slate-500 dark:text-slate-400">{t('classic')}</div>
               </div>
               <div>
                 <div class="flex items-center justify-center gap-1 text-sm font-bold text-slate-900 dark:text-slate-100">
                   <Zap class="h-3.5 w-3.5 text-amber-500 dark:text-amber-400" />
                   {st().ebikesAvailable}
                 </div>
-                <div class="text-[10px] text-slate-500 dark:text-slate-400">E-bikes</div>
+                <div class="text-[10px] text-slate-500 dark:text-slate-400">{t('ebikes')}</div>
               </div>
               <div>
                 <div class="text-sm font-bold text-slate-900 dark:text-slate-100">
                   {st().docksAvailable}
                 </div>
-                <div class="text-[10px] text-slate-500 dark:text-slate-400">Open Docks</div>
+                <div class="text-[10px] text-slate-500 dark:text-slate-400">{t('openDocks')}</div>
               </div>
             </div>
 
@@ -124,7 +125,7 @@ export function StationCard(props: StationCardProps) {
                 class="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-slate-100 px-2.5 py-1.5 text-xs font-medium text-slate-800 hover:bg-slate-200 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200 dark:hover:bg-slate-700"
               >
                 <MapPin class="h-3.5 w-3.5 text-emerald-500 dark:text-emerald-400" />
-                Set as Origin
+                {t('setAsOrigin')}
               </button>
               <button
                 type="button"
@@ -132,7 +133,7 @@ export function StationCard(props: StationCardProps) {
                 class="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-slate-100 px-2.5 py-1.5 text-xs font-medium text-slate-800 hover:bg-slate-200 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200 dark:hover:bg-slate-700"
               >
                 <MapPin class="h-3.5 w-3.5 text-rose-500 dark:text-rose-400" />
-                Set as Dest
+                {t('setAsDest')}
               </button>
             </div>
 
@@ -147,7 +148,7 @@ export function StationCard(props: StationCardProps) {
                       onClick={() => openEditor(st())}
                       class="text-xs font-medium text-sky-400 hover:text-sky-300"
                     >
-                      Log / Override Actual App Points
+                      {t('logOverridePts')}
                     </button>
                     <Show when={st().estimate.isOverride}>
                       <button
@@ -156,7 +157,7 @@ export function StationCard(props: StationCardProps) {
                         class="inline-flex items-center gap-1 text-[11px] text-slate-400 hover:text-slate-200"
                       >
                         <RotateCcw class="h-3 w-3" />
-                        Reset
+                        {t('reset')}
                       </button>
                     </Show>
                   </div>
@@ -164,22 +165,22 @@ export function StationCard(props: StationCardProps) {
               >
                 <div class="space-y-2.5">
                   <div class="grid grid-cols-3 gap-1">
-                    {(['pickup', 'neutral', 'dropoff'] as PointType[]).map((t) => (
+                    {(['pickup', 'neutral', 'dropoff'] as PointType[]).map((pt) => (
                       <button
                         type="button"
-                        aria-pressed={editType() === t}
-                        onClick={() => setEditType(t)}
+                        aria-pressed={editType() === pt}
+                        onClick={() => setEditType(pt)}
                         class={`rounded-lg py-1 text-[11px] font-semibold capitalize transition-colors ${
-                          editType() === t
-                            ? t === 'pickup'
+                          editType() === pt
+                            ? pt === 'pickup'
                               ? 'bg-emerald-500 text-slate-950'
-                              : t === 'dropoff'
+                              : pt === 'dropoff'
                                 ? 'bg-amber-500 text-slate-950'
                                 : 'bg-slate-600 text-white'
                             : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
                         }`}
                       >
-                        {t}
+                        {t(pt)}
                       </button>
                     ))}
                   </div>
@@ -210,7 +211,7 @@ export function StationCard(props: StationCardProps) {
                       onChange={(e) => setLogSighting(e.currentTarget.checked)}
                       class="rounded accent-sky-500"
                     />
-                    Save to calibration CSV log
+                    {t('saveToCsvLog')}
                   </label>
 
                   <div class="flex items-center justify-end gap-2">
@@ -219,7 +220,7 @@ export function StationCard(props: StationCardProps) {
                       onClick={() => setEditing(false)}
                       class="rounded-lg px-2.5 py-1 text-xs text-slate-400 hover:text-slate-200"
                     >
-                      Cancel
+                      {t('cancel')}
                     </button>
                     <button
                       type="button"
@@ -235,7 +236,7 @@ export function StationCard(props: StationCardProps) {
                       class="inline-flex items-center gap-1 rounded-lg bg-sky-500 px-3 py-1 text-xs font-semibold text-slate-950 hover:bg-sky-400"
                     >
                       <Check class="h-3.5 w-3.5" />
-                      Apply
+                      {t('apply')}
                     </button>
                   </div>
                 </div>

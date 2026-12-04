@@ -1,17 +1,18 @@
-import { Show } from 'solid-js';
+import { For, Show } from 'solid-js';
 import {
   ChevronUp,
+  Globe,
   Moon,
   PanelLeftClose,
   RefreshCw,
   Sliders,
   Sun,
 } from 'lucide-solid';
+import { locale, LOCALE_OPTIONS, setLocale, t, type Locale } from '../lib/i18n';
 
 interface SidebarHeaderProps {
   theme: 'dark' | 'light';
   stationCount: number;
-  lastUpdated: number | null;
   loadingFeed: boolean;
   feedError: string | null;
   onToggleTheme: () => void;
@@ -46,7 +47,7 @@ export function SidebarHeader(props: SidebarHeaderProps) {
         </div>
         <div class="min-w-0">
           <h1 class="truncate text-sm font-bold tracking-tight text-slate-900 dark:text-slate-50">
-            AngelRoute NYC
+            {t('appName')}
           </h1>
           <div class="flex items-center gap-1.5 whitespace-nowrap text-[11px] text-slate-500 dark:text-slate-400">
             <span
@@ -60,18 +61,12 @@ export function SidebarHeader(props: SidebarHeaderProps) {
             />
             <Show
               when={!props.feedError}
-              fallback={<span class="text-rose-500 dark:text-rose-400">GBFS error</span>}
+              fallback={<span class="text-rose-500 dark:text-rose-400">{t('gbfsError')}</span>}
             >
               <span class="truncate">
-                {props.stationCount.toLocaleString()} stations
-                <Show when={props.lastUpdated}>
-                  {' '}
-                  •{' '}
-                  {new Date(props.lastUpdated! * 1000).toLocaleTimeString([], {
-                    hour: 'numeric',
-                    minute: '2-digit',
-                  })}
-                </Show>
+                {t('stationsCount', {
+                  count: props.stationCount.toLocaleString(locale()),
+                })}
               </span>
             </Show>
           </div>
@@ -79,11 +74,29 @@ export function SidebarHeader(props: SidebarHeaderProps) {
       </div>
 
       <div class="flex shrink-0 items-center gap-1">
+        {/* Compact Language Switcher (P0 + P1) */}
+        <label
+          title={t('language')}
+          class="relative inline-flex items-center rounded-lg border border-slate-200 bg-slate-100 p-1.5 text-slate-700 hover:bg-slate-200 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 md:p-2"
+        >
+          <Globe class="pointer-events-none h-3.5 w-3.5" />
+          <select
+            aria-label={t('language')}
+            value={locale()}
+            onChange={(e) => setLocale(e.currentTarget.value as Locale)}
+            class="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+          >
+            <For each={LOCALE_OPTIONS}>
+              {(opt) => <option value={opt.code}>{opt.label}</option>}
+            </For>
+          </select>
+        </label>
+
         <button
           type="button"
           onClick={props.onToggleTheme}
-          title={props.theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-          aria-label={props.theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+          title={props.theme === 'dark' ? t('switchToLight') : t('switchToDark')}
+          aria-label={props.theme === 'dark' ? t('switchToLight') : t('switchToDark')}
           class="rounded-lg border border-slate-200 bg-slate-100 p-1.5 text-slate-700 hover:bg-slate-200 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 md:p-2"
         >
           <Show when={props.theme === 'dark'} fallback={<Moon class="h-3.5 w-3.5" />}>
@@ -94,8 +107,8 @@ export function SidebarHeader(props: SidebarHeaderProps) {
           type="button"
           onClick={props.onRefresh}
           disabled={props.loadingFeed}
-          title="Refresh live GBFS feed"
-          aria-label="Refresh live GBFS feed"
+          title={t('refreshFeed')}
+          aria-label={t('refreshFeed')}
           class="rounded-lg border border-slate-200 bg-slate-100 p-1.5 text-slate-700 hover:bg-slate-200 disabled:opacity-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 md:p-2"
         >
           <RefreshCw class={`h-3.5 w-3.5 ${props.loadingFeed ? 'animate-spin' : ''}`} />
@@ -103,18 +116,18 @@ export function SidebarHeader(props: SidebarHeaderProps) {
         <button
           type="button"
           onClick={props.onOpenCalibration}
-          title="Calibrate points estimator"
-          aria-label="Calibrate points estimator"
+          title={t('calibrateTitle')}
+          aria-label={t('calibrateTitle')}
           class="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-100 px-2 py-1.5 text-xs font-medium text-slate-800 hover:bg-slate-200 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 md:px-2.5"
         >
           <Sliders class="h-3.5 w-3.5 text-sky-500 dark:text-sky-400" />
-          <span class="hidden sm:inline">Tune</span>
+          <span class="hidden sm:inline">{t('tune')}</span>
         </button>
         <button
           type="button"
           onClick={props.onCollapse}
-          title="Hide panel for full-screen map"
-          aria-label="Hide panel for full-screen map"
+          title={t('hidePanel')}
+          aria-label={t('hidePanel')}
           class="rounded-lg border border-slate-200 bg-slate-100 p-1.5 text-slate-700 hover:bg-slate-200 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 md:p-2"
         >
           <ChevronUp class="h-3.5 w-3.5 md:hidden" />

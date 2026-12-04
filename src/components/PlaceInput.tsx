@@ -2,6 +2,7 @@ import { createEffect, createSignal, For, onCleanup, Show } from 'solid-js';
 import { Crosshair, MapPin, X } from 'lucide-solid';
 import type { Place } from '../types';
 import { NYC_PRESETS, searchNycPlaces } from '../lib/geocoding';
+import { t } from '../lib/i18n';
 
 interface PlaceInputProps {
   badge: 'A' | 'B';
@@ -81,7 +82,7 @@ export function PlaceInput(props: PlaceInputProps) {
           aria-expanded={open()}
           aria-autocomplete="list"
           value={query()}
-          placeholder={props.pickingOnMap ? 'Click anywhere on the map...' : props.placeholder}
+          placeholder={props.pickingOnMap ? t('clickMapPlaceholder') : props.placeholder}
           onFocus={() => setOpen(true)}
           onBlur={() => setTimeout(() => setOpen(false), 160)}
           onKeyDown={(e) => {
@@ -94,7 +95,7 @@ export function PlaceInput(props: PlaceInputProps) {
         <Show when={query().length > 0}>
           <button
             type="button"
-            title="Clear"
+            title={t('clear')}
             aria-label={`Clear ${props.badge === 'A' ? 'origin' : 'destination'}`}
             onClick={() => {
               setQuery('');
@@ -109,7 +110,7 @@ export function PlaceInput(props: PlaceInputProps) {
 
         <button
           type="button"
-          title={`Pick ${props.badge} on map`}
+          title={t('pickOnMap', { badge: props.badge })}
           aria-label={`Pick ${props.badge === 'A' ? 'origin' : 'destination'} on map`}
           aria-pressed={props.pickingOnMap}
           onClick={props.onToggleMapPick}
@@ -129,7 +130,7 @@ export function PlaceInput(props: PlaceInputProps) {
           class="absolute left-0 right-0 top-full z-40 mt-1 max-h-56 overflow-y-auto rounded-xl border border-slate-200 bg-white/98 p-1 shadow-2xl backdrop-blur dark:border-slate-700/90 dark:bg-slate-900/98"
         >
           <Show when={loading()}>
-            <div class="px-3 py-2 text-xs text-slate-500 dark:text-slate-400">Searching NYC...</div>
+            <div class="px-3 py-2 text-xs text-slate-500 dark:text-slate-400">{t('searchingNyc')}</div>
           </Show>
           <For each={results()}>
             {(place) => (

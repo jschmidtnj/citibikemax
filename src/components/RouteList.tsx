@@ -1,6 +1,7 @@
 import { For, Show } from 'solid-js';
 import { Bike, Footprints, Sparkles } from 'lucide-solid';
 import type { CandidateRoute } from '../types';
+import { t } from '../lib/i18n';
 
 interface RouteListProps {
   routes: CandidateRoute[];
@@ -17,10 +18,10 @@ export function RouteList(props: RouteListProps) {
     <div class="space-y-2.5" aria-live="polite">
       <div class="flex items-center justify-between">
         <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">
-          Recommended Routes
+          {t('recommendedRoutes')}
         </h2>
         <span class="text-[11px] text-slate-500">
-          Est. points • click dock to override
+          {t('estPointsHint')}
         </span>
       </div>
 
@@ -30,11 +31,14 @@ export function RouteList(props: RouteListProps) {
           <div class="rounded-xl border border-dashed border-slate-300 p-5 text-center text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
             <Show
               when={props.hasEndpoints}
-              fallback="Choose an Origin (A) and Destination (B) to optimize your Bike Angels route."
+              fallback={t('chooseEndpoints')}
             >
-              No valid routes found within {props.maxWalkM}m walking distance
-              {props.mode === 'chain' ? ` and ${props.timeBudgetMin} min budget` : ''}. Try
-              increasing max walk distance or turning off Streak Safe.
+              {props.mode === 'chain'
+                ? t('noChainRoutesFound', {
+                    walk: props.maxWalkM,
+                    budget: props.timeBudgetMin,
+                  })
+                : t('noRoutesFound', { walk: props.maxWalkM })}
             </Show>
           </div>
         }
@@ -61,7 +65,7 @@ export function RouteList(props: RouteListProps) {
                       </span>
                       <Show when={route.breaksStreak}>
                         <span class="rounded bg-rose-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-rose-600 dark:text-rose-300">
-                          Breaks streak
+                          {t('breaksStreak')}
                         </span>
                       </Show>
                     </div>
@@ -81,10 +85,10 @@ export function RouteList(props: RouteListProps) {
                       <Show when={route.totalPoints > 0}>
                         <Sparkles class="h-3.5 w-3.5" />
                       </Show>
-                      +{route.totalPoints} pts
+                      +{route.totalPoints} {t('pts')}
                     </div>
                     <div class="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
-                      {Math.round(route.totalDurationMin)} min total
+                      {t('minTotal', { min: Math.round(route.totalDurationMin) })}
                     </div>
                   </div>
                 </div>
@@ -93,15 +97,15 @@ export function RouteList(props: RouteListProps) {
                 <div class="mt-2 flex items-center gap-3 text-[11px] text-slate-500 dark:text-slate-400">
                   <span class="inline-flex items-center gap-1">
                     <Footprints class="h-3 w-3 text-slate-600 dark:text-slate-300" />
-                    {Math.round(route.totalWalkMin)}m walk
+                    {t('minWalk', { min: Math.round(route.totalWalkMin) })}
                   </span>
                   <span class="inline-flex items-center gap-1">
                     <Bike class="h-3 w-3 text-sky-600 dark:text-sky-400" />
-                    {Math.round(route.totalBikeMin)}m bike
+                    {t('minBike', { min: Math.round(route.totalBikeMin) })}
                   </span>
                   <Show when={route.bikeLegsCount > 1}>
                     <span class="text-sky-600 dark:text-sky-300">
-                      {route.bikeLegsCount} bike legs
+                      {t('bikeLegsCount', { count: route.bikeLegsCount })}
                     </span>
                   </Show>
                 </div>
@@ -125,7 +129,7 @@ export function RouteList(props: RouteListProps) {
                               <div class="truncate font-medium text-slate-800 dark:text-slate-200">
                                 {leg.mode === 'bike'
                                   ? `${leg.fromLabel} → ${leg.toLabel}`
-                                  : `Walk to ${leg.toLabel}`}
+                                  : t('walkTo', { place: leg.toLabel })}
                               </div>
                               <div class="text-[10px] text-slate-500 dark:text-slate-400">
                                 {Math.round(leg.durationMin)} min •{' '}
@@ -134,8 +138,11 @@ export function RouteList(props: RouteListProps) {
                                   : `${Math.round(leg.distanceM)} m`}
                                 <Show when={leg.fromStation && leg.toStation}>
                                   {' '}
-                                  • {leg.fromStation!.bikesAvailable} bikes /{' '}
-                                  {leg.toStation!.docksAvailable} docks
+                                  •{' '}
+                                  {t('bikesDocks', {
+                                    bikes: leg.fromStation!.bikesAvailable,
+                                    docks: leg.toStation!.docksAvailable,
+                                  })}
                                 </Show>
                               </div>
                             </div>

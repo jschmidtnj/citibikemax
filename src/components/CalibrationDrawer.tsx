@@ -2,6 +2,7 @@ import { For, Show } from 'solid-js';
 import { Download, RotateCcw, Sliders, Trash2 } from 'lucide-solid';
 import type { CalibrationConfig, CalibrationObservation } from '../types';
 import { DEFAULT_CALIBRATION, observationsToCsv } from '../lib/estimator';
+import { locale, t } from '../lib/i18n';
 import { UiDialog } from './ui/Dialog';
 import { UiSlider } from './ui/Slider';
 
@@ -39,8 +40,8 @@ export function CalibrationDrawer(props: CalibrationDrawerProps) {
       onOpenChange={(open) => {
         if (!open) props.onClose();
       }}
-      title="Points Estimator Calibration"
-      description="Tune GBFS heuristic weights & export live sightings"
+      title={t('calModalTitle')}
+      description={t('calModalDesc')}
       icon={
         <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-500/15 text-sky-600 dark:text-sky-400">
           <Sliders class="h-4 w-4" />
@@ -49,20 +50,13 @@ export function CalibrationDrawer(props: CalibrationDrawerProps) {
     >
       <div class="space-y-5">
         <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs leading-relaxed text-slate-600 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-300">
-          Citi Bike's public GBFS feed includes live bike/dock counts but not Bike Angels
-          points. We estimate points from <strong>station fill ratio</strong>,{' '}
-          <strong>350m neighborhood saturation</strong>, and{' '}
-          <strong>rolling 15-min velocity</strong>{' '}
-          ({props.historyDepthMin > 0
-            ? `currently ${props.historyDepthMin}m of local history`
-            : 'builds up as this tab stays open'}).
-          Click any station on the map to override or log real app sightings.
+          {t('calIntro')}
         </div>
 
         {/* Kobalte Sliders */}
         <div class="space-y-4">
           <UiSlider
-            label="Pickup Threshold (fullness)"
+            label={t('pickupThreshold')}
             valueLabel={`≥ ${Math.round(props.config.pickupThreshold * 100)}%`}
             value={props.config.pickupThreshold}
             min={0.6}
@@ -73,7 +67,7 @@ export function CalibrationDrawer(props: CalibrationDrawerProps) {
           />
 
           <UiSlider
-            label="Drop-off Threshold (emptiness)"
+            label={t('dropoffThreshold')}
             valueLabel={`≤ ${Math.round(props.config.dropoffThreshold * 100)}%`}
             value={props.config.dropoffThreshold}
             min={0.08}
@@ -84,7 +78,7 @@ export function CalibrationDrawer(props: CalibrationDrawerProps) {
           />
 
           <UiSlider
-            label="Neighborhood Pressure Weight (350m)"
+            label={t('neighborWeight')}
             valueLabel={`${Math.round(props.config.neighborWeight * 100)}%`}
             value={props.config.neighborWeight}
             min={0}
@@ -95,7 +89,7 @@ export function CalibrationDrawer(props: CalibrationDrawerProps) {
           />
 
           <UiSlider
-            label="15-Min Fill/Drain Velocity Weight"
+            label={t('velocityWeight')}
             valueLabel={`${Math.round(props.config.velocityWeight * 100)}%`}
             value={props.config.velocityWeight}
             min={0}
@@ -112,7 +106,7 @@ export function CalibrationDrawer(props: CalibrationDrawerProps) {
               class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
             >
               <RotateCcw class="h-3.5 w-3.5" />
-              Reset Defaults
+              {t('resetDefaults')}
             </button>
 
             <Show when={props.overrideCount > 0}>
@@ -122,7 +116,7 @@ export function CalibrationDrawer(props: CalibrationDrawerProps) {
                 class="inline-flex items-center gap-1.5 rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-1.5 text-xs text-rose-600 hover:bg-rose-500/20 dark:text-rose-300"
               >
                 <Trash2 class="h-3.5 w-3.5" />
-                Clear {props.overrideCount} Station Override{props.overrideCount > 1 ? 's' : ''}
+                {t('clearOverrides', { count: props.overrideCount })}
               </button>
             </Show>
           </div>
@@ -133,10 +127,10 @@ export function CalibrationDrawer(props: CalibrationDrawerProps) {
           <div class="mb-2.5 flex items-center justify-between">
             <div>
               <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-                Logged App Sightings ({props.observations.length})
+                {t('loggedSightings', { count: props.observations.length })}
               </h3>
               <p class="text-[11px] text-slate-500 dark:text-slate-400">
-                Export as CSV to fit calibrated model weights from real observations
+                {t('exportCsvDesc')}
               </p>
             </div>
             <Show when={props.observations.length > 0}>
@@ -147,13 +141,14 @@ export function CalibrationDrawer(props: CalibrationDrawerProps) {
                   class="inline-flex items-center gap-1.5 rounded-lg bg-sky-500 px-3 py-1.5 text-xs font-semibold text-slate-950 hover:bg-sky-400"
                 >
                   <Download class="h-3.5 w-3.5" />
-                  Export CSV
+                  {t('exportCsv')}
                 </button>
                 <button
                   type="button"
                   onClick={props.onClearObservations}
                   class="rounded-lg border border-slate-300 p-1.5 text-slate-500 hover:bg-slate-100 hover:text-rose-600 dark:border-slate-700 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-rose-300"
-                  title="Clear sightings"
+                  title={t('clear')}
+                  aria-label={t('clear')}
                 >
                   <Trash2 class="h-3.5 w-3.5" />
                 </button>
@@ -165,7 +160,7 @@ export function CalibrationDrawer(props: CalibrationDrawerProps) {
             when={props.observations.length > 0}
             fallback={
               <div class="rounded-xl border border-dashed border-slate-300 py-5 text-center text-xs text-slate-500 dark:border-slate-800">
-                No sightings logged yet. Click any station on the map and log its actual Citi Bike app points.
+                {t('noSightings')}
               </div>
             }
           >
@@ -178,19 +173,19 @@ export function CalibrationDrawer(props: CalibrationDrawerProps) {
                         {obs.stationName}
                       </div>
                       <div class="text-[11px] text-slate-500 dark:text-slate-400">
-                        {new Date(obs.timestamp).toLocaleTimeString([], {
+                        {new Date(obs.timestamp).toLocaleTimeString(locale(), {
                           hour: '2-digit',
                           minute: '2-digit',
                         })}{' '}
-                        • {Math.round(obs.fillRatio * 100)}% full
+                        • {t('fullPct', { pct: Math.round(obs.fillRatio * 100) })}
                       </div>
                     </div>
                     <div class="ml-3 shrink-0 text-right font-mono text-[11px]">
                       <div class="text-slate-800 dark:text-slate-200">
-                        Actual: {obs.actualType === 'neutral' ? '0' : `${obs.actualType[0].toUpperCase()}+${obs.actualPoints}`}
+                        {t('actualLabel')}: {obs.actualType === 'neutral' ? '0' : `${obs.actualType[0].toUpperCase()}+${obs.actualPoints}`}
                       </div>
                       <div class="text-slate-500 dark:text-slate-400">
-                        Est: {obs.estimatedType === 'neutral' ? '0' : `${obs.estimatedType[0].toUpperCase()}+${obs.estimatedPoints}`}
+                        {t('estLabel')}: {obs.estimatedType === 'neutral' ? '0' : `${obs.estimatedType[0].toUpperCase()}+${obs.estimatedPoints}`}
                       </div>
                     </div>
                   </div>

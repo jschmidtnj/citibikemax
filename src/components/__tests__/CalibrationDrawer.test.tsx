@@ -32,7 +32,7 @@ describe('CalibrationDrawer', () => {
     await fireEvent.click(screen.getByText('Reset Defaults'));
     expect(onUpdateConfig).toHaveBeenCalledWith(DEFAULT_CALIBRATION);
 
-    await fireEvent.click(screen.getByText('Clear 2 Station Overrides'));
+    await fireEvent.click(screen.getByText(/Clear 2 Station Override/));
     expect(onClearOverrides).toHaveBeenCalledTimes(1);
   });
 

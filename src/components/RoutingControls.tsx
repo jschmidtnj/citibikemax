@@ -8,6 +8,7 @@ import {
   Zap,
 } from 'lucide-solid';
 import type { Place } from '../types';
+import { t } from '../lib/i18n';
 import { PlaceInput } from './PlaceInput';
 import { SegmentedTabs } from './ui/SegmentedTabs';
 import { UiSlider } from './ui/Slider';
@@ -47,7 +48,7 @@ export function RoutingControls(props: RoutingControlsProps) {
         <PlaceInput
           badge="A"
           badgeColor="bg-emerald-400"
-          placeholder="Origin (e.g. Washington Square Park)"
+          placeholder={t('originPlaceholder')}
           value={props.origin}
           pickingOnMap={props.pickMode === 'origin'}
           onSelect={props.onSelectOrigin}
@@ -57,8 +58,8 @@ export function RoutingControls(props: RoutingControlsProps) {
         <button
           type="button"
           onClick={props.onSwapEndpoints}
-          title="Swap origin and destination"
-          aria-label="Swap origin and destination"
+          title={t('swapEndpoints')}
+          aria-label={t('swapEndpoints')}
           class="absolute right-10 top-1/2 z-10 -translate-y-1/2 rounded-full border border-slate-300 bg-white p-1.5 text-slate-600 shadow hover:bg-slate-100 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
         >
           <ArrowUpDown class="h-3.5 w-3.5" />
@@ -67,7 +68,7 @@ export function RoutingControls(props: RoutingControlsProps) {
         <PlaceInput
           badge="B"
           badgeColor="bg-rose-400"
-          placeholder="Destination (e.g. Grand Central)"
+          placeholder={t('destPlaceholder')}
           value={props.destination}
           pickingOnMap={props.pickMode === 'destination'}
           onSelect={props.onSelectDestination}
@@ -82,12 +83,12 @@ export function RoutingControls(props: RoutingControlsProps) {
         items={[
           {
             value: 'single',
-            label: 'Single Ride',
+            label: t('singleRide'),
             icon: <Bike class="h-3.5 w-3.5" />,
           },
           {
             value: 'chain',
-            label: 'Multi-Chain',
+            label: t('multiChain'),
             icon: <GitBranch class="h-3.5 w-3.5" />,
           },
         ]}
@@ -96,7 +97,7 @@ export function RoutingControls(props: RoutingControlsProps) {
       {/* Sliders & Options (Kobalte Sliders + Switches) */}
       <div class="space-y-3.5 rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800/80 dark:bg-slate-900/50">
         <UiSlider
-          label="Max walk to/from dock"
+          label={t('maxWalk')}
           valueLabel={`${props.maxWalkM}m (~${Math.round(props.maxWalkM / 78)} min)`}
           value={props.maxWalkM}
           min={200}
@@ -109,7 +110,7 @@ export function RoutingControls(props: RoutingControlsProps) {
         <Show when={props.mode === 'chain'}>
           <div class="space-y-3 border-t border-slate-200 pt-3 dark:border-slate-800/80">
             <UiSlider
-              label="Total time budget"
+              label={t('totalTimeBudget')}
               valueLabel={`${props.timeBudgetMin} min`}
               value={props.timeBudgetMin}
               min={15}
@@ -120,7 +121,7 @@ export function RoutingControls(props: RoutingControlsProps) {
             />
 
             <div class="flex items-center justify-between text-xs">
-              <span class="text-slate-600 dark:text-slate-300">Max bike legs</span>
+              <span class="text-slate-600 dark:text-slate-300">{t('maxBikeLegs')}</span>
               <div class="flex gap-1">
                 {[2, 3, 4].map((n) => (
                   <button
@@ -146,7 +147,7 @@ export function RoutingControls(props: RoutingControlsProps) {
             <div class="flex items-center gap-1.5">
               <Flame class="h-3.5 w-3.5 text-amber-500 dark:text-amber-400" />
               <span class="text-xs text-slate-600 dark:text-slate-300">
-                Current Streak
+                {t('currentStreak')}
               </span>
             </div>
             <div class="flex gap-1">
@@ -171,23 +172,23 @@ export function RoutingControls(props: RoutingControlsProps) {
             <UiSwitch
               checked={props.protectStreak}
               onChange={props.onChangeProtectStreak}
-              label="Streak Safe"
+              label={t('streakSafe')}
               accent="emerald"
-              title="Avoid 0-point rides that reset your Bike Angels streak"
+              title={t('streakSafeTip')}
               icon={<ShieldCheck class="h-3.5 w-3.5 text-emerald-500 dark:text-emerald-400" />}
             />
             <UiSwitch
               checked={props.preferBikeLanes}
               onChange={props.onChangePreferBikeLanes}
-              label="Bike lanes"
+              label={t('bikeLanes')}
               accent="sky"
-              title="Prioritize protected bike lanes & greenways when routing"
+              title={t('bikeLanesTip')}
               icon={<Bike class="h-3.5 w-3.5 text-sky-500 dark:text-sky-400" />}
             />
             <UiSwitch
               checked={props.preferEbikes}
               onChange={props.onChangePreferEbikes}
-              label="E-bike only"
+              label={t('ebikeOnly')}
               accent="amber"
               icon={<Zap class="h-3.5 w-3.5 text-amber-500 dark:text-amber-400" />}
             />

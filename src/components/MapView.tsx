@@ -3,6 +3,7 @@ import maplibregl from 'maplibre-gl';
 import { Box, Compass } from 'lucide-solid';
 import type { CandidateRoute, LatLng, Place, Station } from '../types';
 import { fetchNycBikeLanes, type BikeLaneGeoJson } from '../lib/bikeLanes';
+import { t } from '../lib/i18n';
 
 interface MapViewProps {
   theme: 'dark' | 'light';
@@ -781,7 +782,7 @@ export function MapView(props: MapViewProps) {
   return (
     <div
       role="region"
-      aria-label="Interactive NYC Citi Bike map"
+      aria-label={t('mapRegionLabel')}
       class="relative h-full w-full"
     >
       <div ref={containerRef} class="h-full w-full" />
@@ -792,8 +793,8 @@ export function MapView(props: MapViewProps) {
           <button
             type="button"
             onClick={resetNorth}
-            title="Reset map rotation to North"
-            aria-label="Reset map rotation to North"
+            title={t('resetNorth')}
+            aria-label={t('resetNorth')}
             class="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-slate-300/90 bg-white/92 text-slate-700 shadow-lg backdrop-blur transition-colors hover:text-slate-950 dark:border-slate-700/80 dark:bg-slate-950/88 dark:text-slate-200 dark:hover:text-white"
           >
             <Compass
@@ -823,14 +824,14 @@ export function MapView(props: MapViewProps) {
                   : 'bg-slate-400 dark:bg-slate-600'
             }`}
           />
-          Bike Lanes
+          {t('mapBikeLanes')}
         </button>
 
         <button
           type="button"
           aria-pressed={enable3D()}
           onClick={toggle3D}
-          title="Toggle 3D buildings (Cmd+drag / right-drag / 2-finger rotate)"
+          title={t('map3D')}
           class={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold shadow-lg backdrop-blur transition-colors ${
             enable3D()
               ? 'border-sky-500/60 bg-sky-500 text-slate-950'
@@ -838,7 +839,7 @@ export function MapView(props: MapViewProps) {
           }`}
         >
           <Box class="h-3.5 w-3.5" />
-          3D
+          {t('map3D')}
         </button>
       </div>
     </div>
