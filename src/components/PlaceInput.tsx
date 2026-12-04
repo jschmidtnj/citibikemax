@@ -1,7 +1,25 @@
-import { createEffect, createSignal, For, onCleanup, Show } from 'solid-js';
-import { Crosshair, MapPin, X } from 'lucide-solid';
+import { createEffect, createMemo, createSignal, For, onCleanup, Show } from 'solid-js';
+import {
+  Bookmark,
+  Check,
+  ChevronDown,
+  ChevronUp,
+  Crosshair,
+  MapPin,
+  Star,
+  Trash2,
+  X,
+} from 'lucide-solid';
 import type { Place } from '../types';
 import { NYC_PRESETS, searchNycPlaces } from '../lib/geocoding';
+import {
+  addSavedPlace,
+  isPlaceSaved,
+  moveSavedPlace,
+  removeSavedPlace,
+  savedPlaces,
+  type SavedPlace,
+} from '../lib/savedPlaces';
 import { t } from '../lib/i18n';
 
 interface PlaceInputProps {
@@ -19,17 +37,31 @@ export function PlaceInput(props: PlaceInputProps) {
   const [results, setResults] = createSignal<Place[]>(NYC_PRESETS.slice(0, 6));
   const [open, setOpen] = createSignal(false);
   const [loading, setLoading] = createSignal(false);
+  const [saving, setSaving] = createSignal(false);
+  const [customLabel, setCustomLabel] = createSignal('');
 
   let abortCtrl: AbortController | null = null;
   let timer: number | undefined;
 
   createEffect(() => {
     setQuery(props.value?.label ?? '');
+    if (!props.value) setSaving(false);
   });
 
   onCleanup(() => {
     if (timer) clearTimeout(timer);
     abortCtrl?.abort();
+  });
+
+  const matchingSaved = createMemo<SavedPlace[]>(() => {
+    const q = query().trim().toLowerCase();
+    const list = savedPlaces();
+    if (!q || q === props.value?.label.toLowerCase()) return list;
+    return list.filter(
+      (p) =>
+        p.label.toLowerCase().includes(q) ||
+        (p.address && p.address.toLowerCase().includes(q))
+    );
   });
 
   const handleInput = (text: string) => {
@@ -57,13 +89,25 @@ export function PlaceInput(props: PlaceInputProps) {
   const selectPlace = (place: Place) => {
     setQuery(place.label);
     setOpen(false);
+    setSaving(false);
     props.onSelect(place);
   };
+
+  const handleSaveCurrent = (e: Event) => {
+    e.preventDefault();
+    if (!props.value) return;
+    const saved = addSavedPlace(customLabel(), props.value);
+    setCustomLabel('');
+    setSaving(false);
+    props.onSelect(saved);
+  };
+
+  const savedNow = () => isPlaceSaved(props.value);
 
   return (
     <div class="relative">
       <div
-        class={`flex items-center gap-2 rounded-xl border bg-slate-50 px-2.5 py-2 transition-colors dark:bg-slate-900/90 ${
+        class={`flex items-center gap-1.5 rounded-xl border bg-slate-50 px-2.5 py-2 transition-colors dark:bg-slate-900/90 ${
           props.pickingOnMap
             ? 'border-sky-500 ring-2 ring-sky-400/30 dark:border-sky-400'
             : 'border-slate-300 focus-within:border-sky-500 dark:border-slate-700/80 dark:focus-within:border-sky-500/80'
@@ -84,13 +128,33 @@ export function PlaceInput(props: PlaceInputProps) {
           value={query()}
           placeholder={props.pickingOnMap ? t('clickMapPlaceholder') : props.placeholder}
           onFocus={() => setOpen(true)}
-          onBlur={() => setTimeout(() => setOpen(false), 160)}
+          onBlur={() => setTimeout(() => setOpen(false), 180)}
           onKeyDown={(e) => {
             if (e.key === 'Escape') setOpen(false);
           }}
           onInput={(e) => handleInput(e.currentTarget.value)}
           class="w-full bg-transparent text-sm text-slate-900 placeholder-slate-400 focus:outline-none dark:text-slate-100"
         />
+
+        <Show when={props.value}>
+          <button
+            type="button"
+            title="Save labeled location"
+            aria-label="Save labeled location"
+            aria-pressed={saving() || savedNow()}
+            onClick={() => {
+              setCustomLabel('');
+              setSaving(!saving());
+            }}
+            class={`rounded-md p-1 transition-colors ${
+              savedNow() || saving()
+                ? 'text-amber-500 hover:bg-amber-500/15 dark:text-amber-400'
+                : 'text-slate-400 hover:bg-slate-200 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200'
+            }`}
+          >
+            <Bookmark class="h-3.5 w-3.5" />
+          </button>
+        </Show>
 
         <Show when={query().length > 0}>
           <button
@@ -99,6 +163,7 @@ export function PlaceInput(props: PlaceInputProps) {
             aria-label={`Clear ${props.badge === 'A' ? 'origin' : 'destination'}`}
             onClick={() => {
               setQuery('');
+              setSaving(false);
               props.onSelect(null);
               setResults(NYC_PRESETS.slice(0, 6));
             }}
@@ -124,13 +189,118 @@ export function PlaceInput(props: PlaceInputProps) {
         </button>
       </div>
 
-      <Show when={open() && (results().length > 0 || loading())}>
+      {/* Inline Save Labeled Location form */}
+      <Show when={saving() && props.value}>
+        <form
+          onSubmit={handleSaveCurrent}
+          class="mt-1.5 flex items-center gap-1.5 rounded-xl border border-amber-500/40 bg-amber-50/80 px-2.5 py-1.5 dark:bg-amber-950/30"
+        >
+          <Star class="h-3.5 w-3.5 shrink-0 text-amber-500 dark:text-amber-400" />
+          <input
+            type="text"
+            value={customLabel()}
+            onInput={(e) => setCustomLabel(e.currentTarget.value)}
+            placeholder="Label (e.g. Home, Work, Gym)"
+            aria-label="Custom location label"
+            class="w-full bg-transparent text-xs text-slate-900 placeholder-slate-500 focus:outline-none dark:text-slate-100 dark:placeholder-slate-400"
+          />
+          <button
+            type="submit"
+            class="inline-flex shrink-0 items-center gap-1 rounded-lg bg-amber-400 px-2.5 py-1 text-[11px] font-bold text-slate-950 hover:bg-amber-300"
+          >
+            <Check class="h-3 w-3" />
+            Save
+          </button>
+        </form>
+      </Show>
+
+      {/* Dropdown: Saved Places + NYC Presets / Search Results */}
+      <Show when={open() && (matchingSaved().length > 0 || results().length > 0 || loading())}>
         <div
           role="listbox"
-          class="absolute left-0 right-0 top-full z-40 mt-1 max-h-56 overflow-y-auto rounded-xl border border-slate-200 bg-white/98 p-1 shadow-2xl backdrop-blur dark:border-slate-700/90 dark:bg-slate-900/98"
+          class="absolute left-0 right-0 top-full z-40 mt-1 max-h-60 overflow-y-auto rounded-xl border border-slate-200 bg-white/98 p-1 shadow-2xl backdrop-blur dark:border-slate-700/90 dark:bg-slate-900/98"
         >
+          <Show when={matchingSaved().length > 0}>
+            <div class="px-2.5 pb-1 pt-1 text-[10px] font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+              Saved Places
+            </div>
+            <For each={matchingSaved()}>
+              {(saved, index) => (
+                <div class="flex items-center gap-0.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+                  <button
+                    type="button"
+                    role="option"
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      selectPlace(saved);
+                    }}
+                    class="flex min-w-0 flex-1 items-center gap-2 px-2.5 py-2 text-left text-xs text-slate-900 dark:text-slate-100"
+                  >
+                    <Star class="h-3.5 w-3.5 shrink-0 text-amber-500 dark:text-amber-400" />
+                    <div class="min-w-0">
+                      <div class="truncate font-semibold">{saved.label}</div>
+                      <Show when={saved.address}>
+                        <div class="truncate text-[10px] text-slate-500 dark:text-slate-400">
+                          {saved.address}
+                        </div>
+                      </Show>
+                    </div>
+                  </button>
+
+                  <Show when={matchingSaved().length > 1}>
+                    <button
+                      type="button"
+                      disabled={index() === 0}
+                      title={`Move ${saved.label} up`}
+                      aria-label={`Move ${saved.label} up`}
+                      onMouseDown={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        moveSavedPlace(saved.id, 'up');
+                      }}
+                      class="rounded-md p-1 text-slate-400 hover:bg-slate-200 hover:text-slate-800 disabled:opacity-25 dark:hover:bg-slate-700 dark:hover:text-slate-100"
+                    >
+                      <ChevronUp class="h-3 w-3" />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={index() === matchingSaved().length - 1}
+                      title={`Move ${saved.label} down`}
+                      aria-label={`Move ${saved.label} down`}
+                      onMouseDown={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        moveSavedPlace(saved.id, 'down');
+                      }}
+                      class="rounded-md p-1 text-slate-400 hover:bg-slate-200 hover:text-slate-800 disabled:opacity-25 dark:hover:bg-slate-700 dark:hover:text-slate-100"
+                    >
+                      <ChevronDown class="h-3 w-3" />
+                    </button>
+                  </Show>
+
+                  <button
+                    type="button"
+                    title={`Delete ${saved.label}`}
+                    aria-label={`Delete ${saved.label}`}
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      removeSavedPlace(saved.id);
+                    }}
+                    class="mr-1 rounded-md p-1.5 text-slate-400 hover:bg-rose-500/15 hover:text-rose-500"
+                  >
+                    <Trash2 class="h-3 w-3" />
+                  </button>
+                </div>
+              )}
+            </For>
+            <div class="my-1 border-t border-slate-200 dark:border-slate-800" />
+          </Show>
+
           <Show when={loading()}>
-            <div class="px-3 py-2 text-xs text-slate-500 dark:text-slate-400">{t('searchingNyc')}</div>
+            <div class="px-3 py-2 text-xs text-slate-500 dark:text-slate-400">
+              {t('searchingNyc')}
+            </div>
           </Show>
           <For each={results()}>
             {(place) => (

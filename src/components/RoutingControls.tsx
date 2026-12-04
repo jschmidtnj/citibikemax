@@ -43,37 +43,39 @@ interface RoutingControlsProps {
 export function RoutingControls(props: RoutingControlsProps) {
   return (
     <div class="space-y-3 md:space-y-4">
-      {/* A -> B Inputs */}
-      <div class="relative space-y-2">
-        <PlaceInput
-          badge="A"
-          badgeColor="bg-emerald-400"
-          placeholder={t('originPlaceholder')}
-          value={props.origin}
-          pickingOnMap={props.pickMode === 'origin'}
-          onSelect={props.onSelectOrigin}
-          onToggleMapPick={() => props.onTogglePickMode('origin')}
-        />
+      {/* A -> B Inputs + Swap button */}
+      <div class="flex items-center gap-1.5">
+        <div class="min-w-0 flex-1 space-y-2">
+          <PlaceInput
+            badge="A"
+            badgeColor="bg-emerald-400"
+            placeholder={t('originPlaceholder')}
+            value={props.origin}
+            pickingOnMap={props.pickMode === 'origin'}
+            onSelect={props.onSelectOrigin}
+            onToggleMapPick={() => props.onTogglePickMode('origin')}
+          />
+
+          <PlaceInput
+            badge="B"
+            badgeColor="bg-rose-400"
+            placeholder={t('destPlaceholder')}
+            value={props.destination}
+            pickingOnMap={props.pickMode === 'destination'}
+            onSelect={props.onSelectDestination}
+            onToggleMapPick={() => props.onTogglePickMode('destination')}
+          />
+        </div>
 
         <button
           type="button"
           onClick={props.onSwapEndpoints}
           title={t('swapEndpoints')}
           aria-label={t('swapEndpoints')}
-          class="absolute right-10 top-1/2 z-10 -translate-y-1/2 rounded-full border border-slate-300 bg-white p-1.5 text-slate-600 shadow hover:bg-slate-100 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
+          class="shrink-0 rounded-xl border border-slate-300 bg-white p-2 text-slate-600 shadow-sm hover:bg-slate-100 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
         >
-          <ArrowUpDown class="h-3.5 w-3.5" />
+          <ArrowUpDown class="h-4 w-4" />
         </button>
-
-        <PlaceInput
-          badge="B"
-          badgeColor="bg-rose-400"
-          placeholder={t('destPlaceholder')}
-          value={props.destination}
-          pickingOnMap={props.pickMode === 'destination'}
-          onSelect={props.onSelectDestination}
-          onToggleMapPick={() => props.onTogglePickMode('destination')}
-        />
       </div>
 
       {/* Routing Mode Toggle (Kobalte Tabs) */}

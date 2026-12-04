@@ -39,7 +39,7 @@ import {
   findSingleRideRoutes,
   hydrateRouteGeometry,
 } from './lib/routing';
-import { NYC_PRESETS } from './lib/geocoding';
+import { readWindowUrlState, writeWindowUrlState } from './lib/urlState';
 import { syncDocumentLocale, t } from './lib/i18n';
 import { MapView } from './components/MapView';
 import { StationCard } from './components/StationCard';
@@ -114,21 +114,42 @@ export function App() {
   const [observations, setObservations] = createSignal<CalibrationObservation[]>(loadObservations());
   const [calibrationOpen, setCalibrationOpen] = createSignal(false);
 
+  // Initial route & filters from URL query params (defaults to blank A/B)
+  const initialUrl = readWindowUrlState();
+
   // Origin / Destination & map interaction
-  const [origin, setOrigin] = createSignal<Place | null>(NYC_PRESETS[0]);
-  const [destination, setDestination] = createSignal<Place | null>(NYC_PRESETS[2]);
+  const [origin, setOrigin] = createSignal<Place | null>(initialUrl.origin);
+  const [destination, setDestination] = createSignal<Place | null>(initialUrl.destination);
   const [pickMode, setPickMode] = createSignal<'origin' | 'destination' | null>(null);
   const [selectedStationId, setSelectedStationId] = createSignal<string | null>(null);
 
   // Routing options (default: single-ride optimization)
-  const [mode, setMode] = createSignal<'single' | 'chain'>('single');
-  const [maxWalkM, setMaxWalkM] = createSignal(450);
-  const [timeBudgetMin, setTimeBudgetMin] = createSignal(35);
-  const [maxLegs, setMaxLegs] = createSignal(3);
-  const [currentMultiplier, setCurrentMultiplier] = createSignal<1 | 2 | 3>(1);
-  const [protectStreak, setProtectStreak] = createSignal(true);
-  const [preferEbikes, setPreferEbikes] = createSignal(false);
-  const [preferBikeLanes, setPreferBikeLanes] = createSignal(true);
+  const [mode, setMode] = createSignal<'single' | 'chain'>(initialUrl.mode);
+  const [maxWalkM, setMaxWalkM] = createSignal(initialUrl.maxWalkM);
+  const [timeBudgetMin, setTimeBudgetMin] = createSignal(initialUrl.timeBudgetMin);
+  const [maxLegs, setMaxLegs] = createSignal(initialUrl.maxLegs);
+  const [currentMultiplier, setCurrentMultiplier] = createSignal<1 | 2 | 3>(
+    initialUrl.currentMultiplier
+  );
+  const [protectStreak, setProtectStreak] = createSignal(initialUrl.protectStreak);
+  const [preferEbikes, setPreferEbikes] = createSignal(initialUrl.preferEbikes);
+  const [preferBikeLanes, setPreferBikeLanes] = createSignal(initialUrl.preferBikeLanes);
+
+  // Keep URL query params synced for easy link sharing
+  createEffect(() => {
+    writeWindowUrlState({
+      origin: origin(),
+      destination: destination(),
+      mode: mode(),
+      maxWalkM: maxWalkM(),
+      timeBudgetMin: timeBudgetMin(),
+      maxLegs: maxLegs(),
+      currentMultiplier: currentMultiplier(),
+      protectStreak: protectStreak(),
+      preferEbikes: preferEbikes(),
+      preferBikeLanes: preferBikeLanes(),
+    });
+  });
 
   // Selected route + hydrated OSRM geometry
   const [selectedRouteId, setSelectedRouteId] = createSignal<string | null>(null);
