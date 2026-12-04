@@ -126,6 +126,7 @@ export function App() {
   const [currentMultiplier, setCurrentMultiplier] = createSignal<1 | 2 | 3>(1);
   const [protectStreak, setProtectStreak] = createSignal(true);
   const [preferEbikes, setPreferEbikes] = createSignal(false);
+  const [preferBikeLanes, setPreferBikeLanes] = createSignal(true);
 
   // Selected route + hydrated OSRM geometry
   const [selectedRouteId, setSelectedRouteId] = createSignal<string | null>(null);
@@ -214,13 +215,14 @@ export function App() {
 
   createEffect(() => {
     const r = activeRoute();
+    const useBikeLanes = preferBikeLanes();
     if (!r) {
       setHydratedRoute(null);
       return;
     }
     setHydratedRoute(r);
     const ctrl = new AbortController();
-    hydrateRouteGeometry(r, ctrl.signal).then((hydrated) => {
+    hydrateRouteGeometry(r, useBikeLanes, ctrl.signal).then((hydrated) => {
       if (!ctrl.signal.aborted) {
         setHydratedRoute(hydrated);
       }
@@ -335,6 +337,7 @@ export function App() {
           currentMultiplier={currentMultiplier()}
           protectStreak={protectStreak()}
           preferEbikes={preferEbikes()}
+          preferBikeLanes={preferBikeLanes()}
           onSelectOrigin={(p) => {
             setOrigin(p);
             setPickMode(null);
@@ -354,6 +357,7 @@ export function App() {
           onChangeMultiplier={setCurrentMultiplier}
           onChangeProtectStreak={setProtectStreak}
           onChangePreferEbikes={setPreferEbikes}
+          onChangePreferBikeLanes={setPreferBikeLanes}
         />
 
         <RouteList

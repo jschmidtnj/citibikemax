@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Place, RoutingOptions, Station } from '../../types';
-import { findMultiChainRoutes, findSingleRideRoutes } from '../routing';
+import { decodePolyline6, findMultiChainRoutes, findSingleRideRoutes } from '../routing';
 
 function makeStation(overrides: Partial<Station> & { id: string; lat: number; lng: number }): Station {
   return {
@@ -148,5 +148,34 @@ describe('findMultiChainRoutes', () => {
     expect(best.totalPoints).toBe(14);
     expect(best.totalDurationMin).toBeLessThanOrEqual(45);
     expect(best.breaksStreak).toBe(false);
+  });
+});
+
+describe('decodePolyline6', () => {
+  it('decodes Valhalla precision-6 polylines to [lng, lat] pairs', () => {
+    // Known precision-6 encoding of [[-73.99, 40.73], [-73.98, 40.74]]
+    // Encode helper inline for exact round-trip check
+    const encodeVal = (v: number) => {
+      let n = Math.round(v * 1e6);
+      n = n < 0 ? ~(n << 1) : n << 1;
+      let out = '';
+      while (n >= 0x20) {
+        out += String.fromCharCode((0x20 | (n & 0x1f)) + 63);
+        n >>= 5;
+      }
+      return out + String.fromCharCode(n + 63);
+    };
+    const encoded =
+      encodeVal(40.73) +
+      encodeVal(-73.99) +
+      encodeVal(0.01) +
+      encodeVal(0.01);
+
+    const pts = decodePolyline6(encoded);
+    expect(pts).toHaveLength(2);
+    expect(pts[0][0]).toBeCloseTo(-73.99, 5);
+    expect(pts[0][1]).toBeCloseTo(40.73, 5);
+    expect(pts[1][0]).toBeCloseTo(-73.98, 5);
+    expect(pts[1][1]).toBeCloseTo(40.74, 5);
   });
 });

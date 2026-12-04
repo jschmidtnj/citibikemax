@@ -593,16 +593,112 @@ export function findMultiChainRoutes(
 }
 
 /**
- * Fetches real street-level geometry from OSRM for a selected route's legs.
- * Falls back gracefully to direct lines if OSRM is unavailable or throttled.
+ * Decodes a Valhalla precision-6 encoded polyline into [lng, lat][] coordinates.
+ */
+export function decodePolyline6(encoded: string): [number, number][] {
+  const coords: [number, number][] = [];
+  let idx = 0;
+  let lat = 0;
+  let lng = 0;
+
+  while (idx < encoded.length) {
+    let shift = 0;
+    let result = 0;
+    let byte: number;
+    do {
+      byte = encoded.charCodeAt(idx++) - 63;
+      result |= (byte & 0x1f) << shift;
+      shift += 5;
+    } while (byte >= 0x20 && idx < encoded.length);
+    lat += result & 1 ? ~(result >> 1) : result >> 1;
+
+    shift = 0;
+    result = 0;
+    do {
+      byte = encoded.charCodeAt(idx++) - 63;
+      result |= (byte & 0x1f) << shift;
+      shift += 5;
+    } while (byte >= 0x20 && idx < encoded.length);
+    lng += result & 1 ? ~(result >> 1) : result >> 1;
+
+    coords.push([lng / 1e6, lat / 1e6]);
+  }
+  return coords;
+}
+
+async function fetchValhallaLeg(
+  leg: RouteLeg,
+  preferBikeLanes: boolean,
+  signal?: AbortSignal
+): Promise<{ geometry: [number, number][]; distanceM: number } | null> {
+  const isBike = leg.mode === 'bike';
+  const body = {
+    locations: [
+      { lat: leg.from.lat, lon: leg.from.lng },
+      { lat: leg.to.lat, lon: leg.to.lng },
+    ],
+    costing: isBike ? 'bicycle' : 'pedestrian',
+    ...(isBike
+      ? {
+          costing_options: {
+            bicycle: {
+              bicycle_type: 'City',
+              use_roads: preferBikeLanes ? 0.15 : 0.6,
+              use_hills: 0.3,
+            },
+          },
+        }
+      : {}),
+    units: 'kilometers',
+  };
+
+  const resp = await fetch('https://valhalla1.openstreetmap.de/route', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+    signal,
+  });
+  if (!resp.ok) return null;
+
+  const json = await resp.json();
+  const shape = json?.trip?.legs?.[0]?.shape as string | undefined;
+  if (!shape) return null;
+
+  const geometry = decodePolyline6(shape);
+  if (geometry.length < 2) return null;
+
+  const distKm = json?.trip?.summary?.length;
+  return {
+    geometry,
+    distanceM: typeof distKm === 'number' ? distKm * 1000 : leg.distanceM,
+  };
+}
+
+/**
+ * Fetches real street-level geometry for a selected route's legs.
+ * Uses FOSSGIS Valhalla (with bicycle costing that prioritizes bike lanes),
+ * falling back to OSRM and then direct lines if unavailable.
  */
 export async function hydrateRouteGeometry(
   route: CandidateRoute,
+  preferBikeLanes = true,
   signal?: AbortSignal
 ): Promise<CandidateRoute> {
   const hydratedLegs = await Promise.all(
     route.legs.map(async (leg) => {
-      if (leg.geometry && leg.geometry.length > 2) return leg;
+      try {
+        const valhalla = await fetchValhallaLeg(leg, preferBikeLanes, signal);
+        if (valhalla) {
+          return {
+            ...leg,
+            geometry: valhalla.geometry,
+            distanceM: valhalla.distanceM,
+          };
+        }
+      } catch {
+        // Fall through to OSRM
+      }
+
       const profile = leg.mode === 'bike' ? 'bike' : 'foot';
       const coords = `${leg.from.lng},${leg.from.lat};${leg.to.lng},${leg.to.lat}`;
       const url = `https://router.project-osrm.org/route/v1/${profile}/${coords}?overview=full&geometries=geojson`;

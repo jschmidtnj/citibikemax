@@ -24,6 +24,7 @@ interface RoutingControlsProps {
   currentMultiplier: 1 | 2 | 3;
   protectStreak: boolean;
   preferEbikes: boolean;
+  preferBikeLanes: boolean;
   onSelectOrigin: (place: Place | null) => void;
   onSelectDestination: (place: Place | null) => void;
   onSwapEndpoints: () => void;
@@ -35,6 +36,7 @@ interface RoutingControlsProps {
   onChangeMultiplier: (m: 1 | 2 | 3) => void;
   onChangeProtectStreak: (v: boolean) => void;
   onChangePreferEbikes: (v: boolean) => void;
+  onChangePreferBikeLanes: (v: boolean) => void;
 }
 
 export function RoutingControls(props: RoutingControlsProps) {
@@ -170,6 +172,14 @@ export function RoutingControls(props: RoutingControlsProps) {
               accent="emerald"
               title="Avoid 0-point rides that reset your Bike Angels streak"
               icon={<ShieldCheck class="h-3.5 w-3.5 text-emerald-500 dark:text-emerald-400" />}
+            />
+            <UiSwitch
+              checked={props.preferBikeLanes}
+              onChange={props.onChangePreferBikeLanes}
+              label="Bike lanes"
+              accent="sky"
+              title="Prioritize protected bike lanes & greenways when routing"
+              icon={<Bike class="h-3.5 w-3.5 text-sky-500 dark:text-sky-400" />}
             />
             <UiSwitch
               checked={props.preferEbikes}
