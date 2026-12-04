@@ -49,22 +49,52 @@ import { RoutingControls } from './components/RoutingControls';
 import { RouteList } from './components/RouteList';
 
 export function App() {
-  // Overall Light / Dark theme (synced with map style + Tailwind dark: class)
-  const initialTheme: 'dark' | 'light' =
-    typeof localStorage !== 'undefined' && localStorage.getItem('angelroute_theme') === 'light'
-      ? 'light'
-      : 'dark';
-  const [theme, setTheme] = createSignal<'dark' | 'light'>(initialTheme);
-  const [panelOpen, setPanelOpen] = createSignal(true);
-
-  createEffect(() => {
-    const t = theme();
-    document.documentElement.classList.toggle('dark', t === 'dark');
+  // Overall Light / Dark theme: defaults to system preference until user explicitly toggles
+  const getSavedTheme = (): 'dark' | 'light' | null => {
     try {
-      localStorage.setItem('angelroute_theme', t);
+      const saved = localStorage.getItem('angelroute_theme');
+      if (saved === 'dark' || saved === 'light') return saved;
     } catch {
       // ignore
     }
+    return null;
+  };
+
+  const getSystemTheme = (): 'dark' | 'light' =>
+    typeof window !== 'undefined' &&
+    window.matchMedia?.('(prefers-color-scheme: dark)').matches
+      ? 'dark'
+      : 'light';
+
+  const [theme, setTheme] = createSignal<'dark' | 'light'>(
+    getSavedTheme() ?? getSystemTheme()
+  );
+  const [panelOpen, setPanelOpen] = createSignal(true);
+
+  const handleToggleTheme = () => {
+    const next = theme() === 'dark' ? 'light' : 'dark';
+    setTheme(next);
+    try {
+      localStorage.setItem('angelroute_theme', next);
+    } catch {
+      // ignore
+    }
+  };
+
+  createEffect(() => {
+    document.documentElement.classList.toggle('dark', theme() === 'dark');
+  });
+
+  onMount(() => {
+    const mq = window.matchMedia?.('(prefers-color-scheme: dark)');
+    if (!mq) return;
+    const onSystemChange = (e: MediaQueryListEvent) => {
+      if (!getSavedTheme()) {
+        setTheme(e.matches ? 'dark' : 'light');
+      }
+    };
+    mq.addEventListener('change', onSystemChange);
+    onCleanup(() => mq.removeEventListener('change', onSystemChange));
   });
 
   // Raw GBFS state
@@ -277,7 +307,7 @@ export function App() {
             lastUpdated={lastUpdated()}
             loadingFeed={loadingFeed()}
             feedError={feedError()}
-            onToggleTheme={() => setTheme(theme() === 'dark' ? 'light' : 'dark')}
+            onToggleTheme={handleToggleTheme}
             onRefresh={loadFeed}
             onOpenCalibration={() => setCalibrationOpen(true)}
             onCollapse={() => setPanelOpen(false)}
