@@ -11,14 +11,14 @@ import type {
 import { SpatialGrid } from './geo';
 
 export const DEFAULT_CALIBRATION: CalibrationConfig = {
-  pickupThreshold: 0.76,
-  dropoffThreshold: 0.24,
-  neighborWeight: 0.3,
+  pickupThreshold: 0.75,
+  dropoffThreshold: 0.37,
+  neighborWeight: 0.35,
   velocityWeight: 0.25,
   maxPoints: 6,
 };
 
-const CALIBRATION_KEY = 'angelroute_calibration_v1';
+const CALIBRATION_KEY = 'angelroute_calibration_v2';
 const OVERRIDES_KEY = 'angelroute_overrides_v1';
 const OBSERVATIONS_KEY = 'angelroute_observations_v1';
 
@@ -90,14 +90,15 @@ function extractEbikeCount(st: RawStationStatus): number {
 
 /**
  * Quantize a continuous intensity [0..1] into realistic Bike Angels point tiers:
- * 1, 2, 3, 4, or 6 points (capped by config.maxPoints).
+ * 1, 2, 3, 4, or 6 points (calibrated against live NYC app snapshots where +1/+2
+ * are most common and +4/+6 only trigger at extreme saturation/emptiness).
  */
 function intensityToPoints(intensity: number, maxPoints: number): number {
   let pts = 1;
-  if (intensity >= 0.85) pts = 6;
-  else if (intensity >= 0.65) pts = 4;
-  else if (intensity >= 0.45) pts = 3;
-  else if (intensity >= 0.22) pts = 2;
+  if (intensity >= 0.95) pts = 6;
+  else if (intensity >= 0.82) pts = 4;
+  else if (intensity >= 0.66) pts = 3;
+  else if (intensity >= 0.42) pts = 2;
   else pts = 1;
   return Math.min(pts, maxPoints);
 }

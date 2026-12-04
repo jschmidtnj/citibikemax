@@ -71,8 +71,8 @@ export function CalibrationDrawer(props: CalibrationDrawerProps) {
             valueLabel={`≤ ${Math.round(props.config.dropoffThreshold * 100)}%`}
             value={props.config.dropoffThreshold}
             min={0.08}
-            max={0.4}
-            step={0.02}
+            max={0.46}
+            step={0.01}
             accent="amber"
             onChange={(v) => update('dropoffThreshold', v)}
           />
