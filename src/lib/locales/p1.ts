@@ -5,7 +5,7 @@ export const p1Locales: Record<
   Dictionary
 > = {
   'zh-TW': {
-    appName: 'AngelRoute NYC',
+    appName: 'BikeMax',
     stationsCount: '{{count}} 個站點',
     gbfsError: 'GBFS 錯誤',
     gbfsFetchFailed: '無法載入 Citi Bike GBFS 資料',
@@ -100,7 +100,7 @@ export const p1Locales: Record<
   },
 
   ar: {
-    appName: 'AngelRoute NYC',
+    appName: 'BikeMax',
     stationsCount: '{{count}} محطة',
     gbfsError: 'خطأ GBFS',
     gbfsFetchFailed: 'تعذر تحميل بيانات Citi Bike GBFS',
@@ -195,7 +195,7 @@ export const p1Locales: Record<
   },
 
   hi: {
-    appName: 'AngelRoute NYC',
+    appName: 'BikeMax',
     stationsCount: '{{count}} स्टेशन',
     gbfsError: 'GBFS त्रुटि',
     gbfsFetchFailed: 'Citi Bike GBFS फ़ीड लोड नहीं हो सका',
@@ -290,7 +290,7 @@ export const p1Locales: Record<
   },
 
   ru: {
-    appName: 'AngelRoute NYC',
+    appName: 'BikeMax',
     stationsCount: '{{count}} станций',
     gbfsError: 'Ошибка GBFS',
     gbfsFetchFailed: 'Не удалось загрузить фид Citi Bike GBFS',
@@ -385,7 +385,7 @@ export const p1Locales: Record<
   },
 
   nl: {
-    appName: 'AngelRoute NYC',
+    appName: 'BikeMax',
     stationsCount: '{{count}} stations',
     gbfsError: 'GBFS-fout',
     gbfsFetchFailed: 'Kan Citi Bike GBFS-feed niet laden',
@@ -480,7 +480,7 @@ export const p1Locales: Record<
   },
 
   pl: {
-    appName: 'AngelRoute NYC',
+    appName: 'BikeMax',
     stationsCount: '{{count}} stacji',
     gbfsError: 'Błąd GBFS',
     gbfsFetchFailed: 'Nie udało się pobrać danych Citi Bike GBFS',
@@ -575,7 +575,7 @@ export const p1Locales: Record<
   },
 
   tr: {
-    appName: 'AngelRoute NYC',
+    appName: 'BikeMax',
     stationsCount: '{{count}} istasyon',
     gbfsError: 'GBFS hatası',
     gbfsFetchFailed: 'Citi Bike GBFS verisi alınamadı',
@@ -670,7 +670,7 @@ export const p1Locales: Record<
   },
 
   vi: {
-    appName: 'AngelRoute NYC',
+    appName: 'BikeMax',
     stationsCount: '{{count}} trạm',
     gbfsError: 'Lỗi GBFS',
     gbfsFetchFailed: 'Không thể tải dữ liệu GBFS Citi Bike',
@@ -765,7 +765,7 @@ export const p1Locales: Record<
   },
 
   th: {
-    appName: 'AngelRoute NYC',
+    appName: 'BikeMax',
     stationsCount: '{{count}} สถานี',
     gbfsError: 'ข้อผิดพลาด GBFS',
     gbfsFetchFailed: 'ไม่สามารถโหลดข้อมูล Citi Bike GBFS ได้',
@@ -860,7 +860,7 @@ export const p1Locales: Record<
   },
 
   id: {
-    appName: 'AngelRoute NYC',
+    appName: 'BikeMax',
     stationsCount: '{{count}} stasiun',
     gbfsError: 'Kesalahan GBFS',
     gbfsFetchFailed: 'Gagal memuat feed GBFS Citi Bike',

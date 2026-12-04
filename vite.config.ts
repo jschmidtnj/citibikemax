@@ -12,8 +12,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png'],
       manifest: {
-        name: 'AngelRoute NYC — Citi Bike Points Optimizer',
-        short_name: 'AngelRoute',
+        name: 'BikeMax — Citi Bike Points Optimizer',
+        short_name: 'BikeMax',
         description: 'Navigate NYC from point A to B while maximizing Citi Bike Bike Angels points.',
         theme_color: '#020617',
         background_color: '#020617',

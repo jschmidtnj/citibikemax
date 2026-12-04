@@ -10,6 +10,7 @@ interface MapViewProps {
   stations: Station[];
   origin: Place | null;
   destination: Place | null;
+  userLocation: LatLng | null;
   selectedRoute: CandidateRoute | null;
   selectedStationId: string | null;
   pickMode: 'origin' | 'destination' | null;
@@ -22,7 +23,7 @@ const STYLE_URLS: Record<'dark' | 'light', string> = {
   light: 'https://tiles.openfreemap.org/styles/positron',
 };
 
-function stationsToGeoJson(stations: Station[], selectedId: string | null) {
+function stationsToGeoJson(stations: Station[]) {
   return {
     type: 'FeatureCollection' as const,
     features: stations.map((s) => ({
@@ -33,11 +34,8 @@ function stationsToGeoJson(stations: Station[], selectedId: string | null) {
       },
       properties: {
         id: s.id,
-        name: s.name,
         type: s.estimate.type,
         points: s.estimate.points,
-        label: s.estimate.points > 0 ? `+${s.estimate.points}` : '',
-        selected: s.id === selectedId ? 1 : 0,
       },
     })),
   };
@@ -143,6 +141,7 @@ export function MapView(props: MapViewProps) {
   let appliedTheme: 'dark' | 'light' = props.theme;
   let originMarker: maplibregl.Marker | null = null;
   let destMarker: maplibregl.Marker | null = null;
+  let userMarker: maplibregl.Marker | null = null;
   let lastFittedRouteId: string | null = null;
 
   const [showBikeLanes, setShowBikeLanes] = createSignal(true);
@@ -158,7 +157,41 @@ export function MapView(props: MapViewProps) {
     if (!map || !styleReady) return;
     const src = map.getSource('stations') as maplibregl.GeoJSONSource | undefined;
     if (src) {
-      src.setData(stationsToGeoJson(props.stations, props.selectedStationId));
+      src.setData(stationsToGeoJson(props.stations));
+    }
+  };
+
+  const syncSelectedHighlight = () => {
+    if (!map || !styleReady) return;
+    const selId = props.selectedStationId ?? '';
+    const isDark = props.theme === 'dark';
+    if (map.getLayer('stations-points')) {
+      map.setPaintProperty('stations-points', 'circle-stroke-width', [
+        'case',
+        ['==', ['get', 'id'], selId],
+        3,
+        1.5,
+      ]);
+      map.setPaintProperty('stations-points', 'circle-stroke-color', [
+        'case',
+        ['==', ['get', 'id'], selId],
+        isDark ? '#ffffff' : '#0f172a',
+        isDark ? '#020617' : '#ffffff',
+      ]);
+    }
+    if (map.getLayer('stations-neutral')) {
+      map.setPaintProperty('stations-neutral', 'circle-stroke-width', [
+        'case',
+        ['==', ['get', 'id'], selId],
+        2.5,
+        1,
+      ]);
+      map.setPaintProperty('stations-neutral', 'circle-stroke-color', [
+        'case',
+        ['==', ['get', 'id'], selId],
+        isDark ? '#ffffff' : '#0f172a',
+        isDark ? '#0f172a' : '#ffffff',
+      ]);
     }
   };
 
@@ -238,7 +271,7 @@ export function MapView(props: MapViewProps) {
           source: vectorSourceId,
           'source-layer': 'building',
           type: 'fill-extrusion',
-          minzoom: 13.5,
+          minzoom: 14.2,
           filter: ['!=', ['get', 'hide_3d'], true],
           layout: {
             visibility: enable3D() ? 'visible' : 'none',
@@ -279,6 +312,8 @@ export function MapView(props: MapViewProps) {
     if (!map.getSource('bike-lanes')) {
       map.addSource('bike-lanes', {
         type: 'geojson',
+        maxzoom: 14,
+        tolerance: 1.5,
         data: (bikeLanesData ?? {
           type: 'FeatureCollection',
           features: [],
@@ -361,7 +396,8 @@ export function MapView(props: MapViewProps) {
     if (!map.getSource('stations')) {
       map.addSource('stations', {
         type: 'geojson',
-        data: stationsToGeoJson(props.stations, props.selectedStationId),
+        maxzoom: 14,
+        data: stationsToGeoJson(props.stations),
       });
     }
     if (!map.getSource('route-walk')) {
@@ -429,13 +465,8 @@ export function MapView(props: MapViewProps) {
             '#64748b',
           ],
           'circle-opacity': 0.92,
-          'circle-stroke-width': ['case', ['==', ['get', 'selected'], 1], 3, 1.5],
-          'circle-stroke-color': [
-            'case',
-            ['==', ['get', 'selected'], 1],
-            isDark ? '#ffffff' : '#0f172a',
-            isDark ? '#020617' : '#ffffff',
-          ],
+          'circle-stroke-width': 1.5,
+          'circle-stroke-color': isDark ? '#020617' : '#ffffff',
         },
       });
     }
@@ -520,6 +551,7 @@ export function MapView(props: MapViewProps) {
 
     styleReady = true;
     syncStations();
+    syncSelectedHighlight();
     syncRoute(false);
   };
 
@@ -619,18 +651,17 @@ export function MapView(props: MapViewProps) {
       }
     });
 
-    // Hover cursor
-    map.on('mousemove', (e) => {
-      if (!map || !styleReady) return;
-      if (props.pickMode) {
-        map.getCanvas().style.cursor = 'crosshair';
-        return;
-      }
-      const features = map.queryRenderedFeatures(e.point, {
-        layers: ['stations-points', 'stations-neutral'].filter((id) => Boolean(map?.getLayer(id))),
-      });
-      map.getCanvas().style.cursor = features.length > 0 ? 'pointer' : '';
-    });
+    // Lightweight layer-scoped hover cursors (avoids per-frame queryRenderedFeatures on mousemove)
+    const onStationEnter = () => {
+      if (map && !props.pickMode) map.getCanvas().style.cursor = 'pointer';
+    };
+    const onStationLeave = () => {
+      if (map) map.getCanvas().style.cursor = props.pickMode ? 'crosshair' : '';
+    };
+    map.on('mouseenter', 'stations-points', onStationEnter);
+    map.on('mouseleave', 'stations-points', onStationLeave);
+    map.on('mouseenter', 'stations-neutral', onStationEnter);
+    map.on('mouseleave', 'stations-neutral', onStationLeave);
 
     // Click handler
     map.on('click', (e) => {
@@ -652,12 +683,20 @@ export function MapView(props: MapViewProps) {
       }
     });
 
-    // Resize MapLibre smoothly whenever the sidebar/top panel collapses or expands
+    // Coalesce ResizeObserver calls into 1 map.resize() per animation frame
+    let resizeRaf: number | null = null;
     const resizeObserver = new ResizeObserver(() => {
-      map?.resize();
+      if (resizeRaf !== null) return;
+      resizeRaf = requestAnimationFrame(() => {
+        resizeRaf = null;
+        map?.resize();
+      });
     });
     resizeObserver.observe(containerRef);
-    onCleanup(() => resizeObserver.disconnect());
+    onCleanup(() => {
+      if (resizeRaf !== null) cancelAnimationFrame(resizeRaf);
+      resizeObserver.disconnect();
+    });
   });
 
   // React to overall Light/Dark theme switch
@@ -719,8 +758,13 @@ export function MapView(props: MapViewProps) {
 
   createEffect(() => {
     void props.stations;
-    void props.selectedStationId;
     syncStations();
+  });
+
+  createEffect(() => {
+    void props.selectedStationId;
+    void props.theme;
+    syncSelectedHighlight();
   });
 
   createEffect(() => {
@@ -773,9 +817,33 @@ export function MapView(props: MapViewProps) {
     }
   });
 
+  // Sync User GPS Location Marker (blue dot)
+  createEffect(() => {
+    const loc = props.userLocation;
+    if (!map) return;
+    if (loc) {
+      if (!userMarker) {
+        const el = document.createElement('div');
+        el.className = 'relative flex h-4 w-4 items-center justify-center';
+        el.innerHTML =
+          '<span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-sky-400 opacity-60"></span>' +
+          '<span class="relative inline-flex h-3.5 w-3.5 rounded-full border-2 border-white bg-sky-500 shadow"></span>';
+        userMarker = new maplibregl.Marker({ element: el })
+          .setLngLat([loc.lng, loc.lat])
+          .addTo(map);
+      } else {
+        userMarker.setLngLat([loc.lng, loc.lat]);
+      }
+    } else if (userMarker) {
+      userMarker.remove();
+      userMarker = null;
+    }
+  });
+
   onCleanup(() => {
     originMarker?.remove();
     destMarker?.remove();
+    userMarker?.remove();
     map?.remove();
   });
 

@@ -5,6 +5,7 @@ import {
   ChevronDown,
   ChevronUp,
   Crosshair,
+  LocateFixed,
   MapPin,
   Star,
   Trash2,
@@ -28,6 +29,8 @@ interface PlaceInputProps {
   placeholder: string;
   value: Place | null;
   pickingOnMap: boolean;
+  locating?: boolean;
+  onLocateMe?: () => void;
   onSelect: (place: Place | null) => void;
   onToggleMapPick: () => void;
 }
@@ -170,6 +173,19 @@ export function PlaceInput(props: PlaceInputProps) {
             class="rounded-md p-1 text-slate-400 hover:bg-slate-200 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
           >
             <X class="h-3.5 w-3.5" />
+          </button>
+        </Show>
+
+        <Show when={props.onLocateMe}>
+          <button
+            type="button"
+            disabled={props.locating}
+            title="Use current GPS location"
+            aria-label="Use current GPS location"
+            onClick={props.onLocateMe}
+            class="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-200 hover:text-sky-600 disabled:opacity-50 dark:hover:bg-slate-800 dark:hover:text-sky-400"
+          >
+            <LocateFixed class={`h-3.5 w-3.5 ${props.locating ? 'animate-pulse text-sky-500' : ''}`} />
           </button>
         </Show>
 

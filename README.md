@@ -1,4 +1,4 @@
-# AngelRoute NYC
+# BikeMax
 
 **Live:** [citibikemax.nomnom.wiki](https://citibikemax.nomnom.wiki)
 

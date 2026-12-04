@@ -5,7 +5,7 @@ export const p0Locales: Record<
   Dictionary
 > = {
   es: {
-    appName: 'AngelRoute NYC',
+    appName: 'BikeMax',
     stationsCount: '{{count}} estaciones',
     gbfsError: 'Error GBFS',
     gbfsFetchFailed: 'No se pudo cargar el feed GBFS de Citi Bike',
@@ -100,7 +100,7 @@ export const p0Locales: Record<
   },
 
   fr: {
-    appName: 'AngelRoute NYC',
+    appName: 'BikeMax',
     stationsCount: '{{count}} stations',
     gbfsError: 'Erreur GBFS',
     gbfsFetchFailed: 'Impossible de charger le flux GBFS Citi Bike',
@@ -195,7 +195,7 @@ export const p0Locales: Record<
   },
 
   de: {
-    appName: 'AngelRoute NYC',
+    appName: 'BikeMax',
     stationsCount: '{{count}} Stationen',
     gbfsError: 'GBFS-Fehler',
     gbfsFetchFailed: 'Citi Bike GBFS-Feed konnte nicht geladen werden',
@@ -290,7 +290,7 @@ export const p0Locales: Record<
   },
 
   it: {
-    appName: 'AngelRoute NYC',
+    appName: 'BikeMax',
     stationsCount: '{{count}} stazioni',
     gbfsError: 'Errore GBFS',
     gbfsFetchFailed: 'Impossibile caricare il feed GBFS Citi Bike',
@@ -385,7 +385,7 @@ export const p0Locales: Record<
   },
 
   'pt-BR': {
-    appName: 'AngelRoute NYC',
+    appName: 'BikeMax',
     stationsCount: '{{count}} estações',
     gbfsError: 'Erro GBFS',
     gbfsFetchFailed: 'Não foi possível carregar o feed GBFS da Citi Bike',
@@ -480,7 +480,7 @@ export const p0Locales: Record<
   },
 
   ja: {
-    appName: 'AngelRoute NYC',
+    appName: 'BikeMax',
     stationsCount: '{{count}} ステーション',
     gbfsError: 'GBFSエラー',
     gbfsFetchFailed: 'Citi Bike GBFSフィードを取得できませんでした',
@@ -575,7 +575,7 @@ export const p0Locales: Record<
   },
 
   ko: {
-    appName: 'AngelRoute NYC',
+    appName: 'BikeMax',
     stationsCount: '{{count}}개 대여소',
     gbfsError: 'GBFS 오류',
     gbfsFetchFailed: 'Citi Bike GBFS 피드를 불러오지 못했습니다',
@@ -670,7 +670,7 @@ export const p0Locales: Record<
   },
 
   'zh-CN': {
-    appName: 'AngelRoute NYC',
+    appName: 'BikeMax',
     stationsCount: '{{count}} 个站点',
     gbfsError: 'GBFS 错误',
     gbfsFetchFailed: '无法获取 Citi Bike GBFS 数据',

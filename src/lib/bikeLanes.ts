@@ -16,8 +16,8 @@ export type BikeLaneGeoJson = {
 };
 
 const NYC_BIKE_ROUTE_ENDPOINTS = [
-  'https://data.cityofnewyork.us/resource/mzxg-pwib.geojson?$select=the_geom,facilitycl,street,status&$where=status=%27Current%27&$limit=35000',
-  'https://data.cityofnewyork.us/resource/7vsa-caz7.geojson?$select=the_geom,facilitycl,street,status&$where=status=%27Current%27&$limit=35000',
+  'https://data.cityofnewyork.us/resource/mzxg-pwib.geojson?$select=the_geom,facilitycl&$where=status=%27Current%27&$limit=35000',
+  'https://data.cityofnewyork.us/resource/7vsa-caz7.geojson?$select=the_geom,facilitycl&$where=status=%27Current%27&$limit=35000',
 ];
 
 let cachedBikeLanes: BikeLaneGeoJson | null = null;

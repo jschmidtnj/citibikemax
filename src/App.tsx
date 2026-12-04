@@ -122,6 +122,29 @@ export function App() {
   const [destination, setDestination] = createSignal<Place | null>(initialUrl.destination);
   const [pickMode, setPickMode] = createSignal<'origin' | 'destination' | null>(null);
   const [selectedStationId, setSelectedStationId] = createSignal<string | null>(null);
+  const [userLocation, setUserLocation] = createSignal<LatLng | null>(null);
+  const [locating, setLocating] = createSignal(false);
+
+  const handleLocateMe = () => {
+    if (typeof navigator === 'undefined' || !navigator.geolocation) return;
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const coords: LatLng = {
+          lat: pos.coords.latitude,
+          lng: pos.coords.longitude,
+        };
+        setUserLocation(coords);
+        setOrigin({ ...coords, label: 'Current Location' });
+        setPickMode(null);
+        setLocating(false);
+      },
+      () => {
+        setLocating(false);
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  };
 
   // Routing options (default: single-ride optimization)
   const [mode, setMode] = createSignal<'single' | 'chain'>(initialUrl.mode);
@@ -362,6 +385,8 @@ export function App() {
           protectStreak={protectStreak()}
           preferEbikes={preferEbikes()}
           preferBikeLanes={preferBikeLanes()}
+          locating={locating()}
+          onLocateMe={handleLocateMe}
           onSelectOrigin={(p) => {
             setOrigin(p);
             setPickMode(null);
@@ -402,6 +427,7 @@ export function App() {
           stations={stations()}
           origin={origin()}
           destination={destination()}
+          userLocation={userLocation()}
           selectedRoute={hydratedRoute()}
           selectedStationId={selectedStationId()}
           pickMode={pickMode()}

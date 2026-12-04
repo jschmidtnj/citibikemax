@@ -1,5 +1,5 @@
 export const en = {
-  appName: 'AngelRoute NYC',
+  appName: 'BikeMax',
   stationsCount: '{{count}} stations',
   gbfsError: 'GBFS error',
   gbfsFetchFailed: 'Could not fetch Citi Bike GBFS',

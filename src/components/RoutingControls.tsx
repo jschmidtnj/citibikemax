@@ -26,6 +26,8 @@ interface RoutingControlsProps {
   protectStreak: boolean;
   preferEbikes: boolean;
   preferBikeLanes: boolean;
+  locating?: boolean;
+  onLocateMe?: () => void;
   onSelectOrigin: (place: Place | null) => void;
   onSelectDestination: (place: Place | null) => void;
   onSwapEndpoints: () => void;
@@ -52,6 +54,8 @@ export function RoutingControls(props: RoutingControlsProps) {
             placeholder={t('originPlaceholder')}
             value={props.origin}
             pickingOnMap={props.pickMode === 'origin'}
+            locating={props.locating}
+            onLocateMe={props.onLocateMe}
             onSelect={props.onSelectOrigin}
             onToggleMapPick={() => props.onTogglePickMode('origin')}
           />
